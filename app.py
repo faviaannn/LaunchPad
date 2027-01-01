@@ -799,6 +799,15 @@ def home():
 
     conn.close()
 
+    interview_total_answers = len(interview_history)
+    interview_total_score = sum(
+        int(item["score"]) for item in interview_history
+    )
+    interview_average_score = (
+        round(interview_total_score / interview_total_answers)
+        if interview_total_answers else 0
+    )
+
     recent_activity = applications[:5]
 
     total = len(applications)
@@ -892,6 +901,9 @@ def home():
         skill_count=skill_count,
         overall_skill_score=overall_skill_score,
         interview_history=interview_history,
+        interview_total_answers=interview_total_answers,
+        interview_total_score=interview_total_score,
+        interview_average_score=interview_average_score,
         profile=profile
     )
 
