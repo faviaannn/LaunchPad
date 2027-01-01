@@ -1,12 +1,10 @@
+
 from flask import (
     Flask, render_template, request, redirect,
     url_for, jsonify, Response, session, flash, send_file
 )
 from functools import wraps
-from werkzeug.security import (
-    generate_password_hash,
-    check_password_hash
-)
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 import uuid
@@ -25,6 +23,10 @@ from reportlab.platypus import (
 )
 
 
+# =====================================
+# APPLICATION SETTINGS
+# =====================================
+
 app = Flask(__name__)
 
 app.secret_key = os.environ.get(
@@ -32,11 +34,7 @@ app.secret_key = os.environ.get(
     "launchpad-local-development-key-change-before-deployment"
 )
 
-DB_NAME = "launchpad.db"
-
-# =====================================
-# RESUME UPLOAD SETTINGS
-# =====================================
+DB_NAME = os.path.join(app.root_path, "launchpad.db")
 
 UPLOAD_FOLDER = os.path.join(app.root_path, "uploads")
 ALLOWED_RESUME_EXTENSIONS = {"pdf", "docx"}
@@ -46,59 +44,162 @@ app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 
 # =====================================
-# DATABASE CONNECTION
+# DATABASE CONNECTION WRAPPERS
 # =====================================
 
+class SQLiteConnection:
+
+    def __init__(self, connection):
+        self.connection = connection
+        self.is_postgres = False
+
+    def execute(self, query, params=()):
+        return self.connection.execute(query, params)
+
+    def commit(self):
+        self.connection.commit()
+
+    def rollback(self):
+        self.connection.rollback()
+
+    def close(self):
+        self.connection.close()
+
+
+class PostgresConnection:
+
+    def __init__(self, connection):
+        self.connection = connection
+        self.is_postgres = True
+
+    def execute(self, query, params=()):
+        query = query.replace("?", "%s")
+        return self.connection.execute(query, params)
+
+    def commit(self):
+        self.connection.commit()
+
+    def rollback(self):
+        self.connection.rollback()
+
+    def close(self):
+        self.connection.close()
+
+
 def get_db():
+    database_url = os.environ.get("DATABASE_URL")
+
+    if database_url:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        connection = psycopg.connect(
+            database_url,
+            row_factory=dict_row
+        )
+
+        return PostgresConnection(connection)
+
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
+
     return conn
-
-
 # =====================================
 # DATABASE SETUP AND MIGRATION
 # =====================================
+
 
 def create_table():
 
     conn = get_db()
 
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            full_name TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE,
-            password_hash TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
+    is_postgres = isinstance(conn, PostgresConnection)
 
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS applications (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            company TEXT NOT NULL,
-            role TEXT NOT NULL,
-            status TEXT NOT NULL,
-            applied_date TEXT NOT NULL
-        )
-    """)
+    # Match foreign-key column types with the users table.
+    user_id_type = "BIGINT" if is_postgres else "INTEGER"
 
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS skills (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            level TEXT NOT NULL
-        )
-    """)
+    if is_postgres:
 
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS interview_scores (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            score INTEGER NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
+        # PostgreSQL table definitions.
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id BIGSERIAL PRIMARY KEY,
+                full_name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
 
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS applications (
+                id BIGSERIAL PRIMARY KEY,
+                company TEXT NOT NULL,
+                role TEXT NOT NULL,
+                status TEXT NOT NULL,
+                applied_date TEXT NOT NULL,
+                user_id BIGINT
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS skills (
+                id BIGSERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                level TEXT NOT NULL,
+                user_id BIGINT
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS interview_scores (
+                id BIGSERIAL PRIMARY KEY,
+                score INTEGER NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                user_id BIGINT
+            )
+        """)
+
+    else:
+
+        # SQLite table definitions.
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                full_name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS applications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                company TEXT NOT NULL,
+                role TEXT NOT NULL,
+                status TEXT NOT NULL,
+                applied_date TEXT NOT NULL
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS skills (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                level TEXT NOT NULL
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS interview_scores (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                score INTEGER NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+    # Legacy profile table.
     conn.execute("""
         CREATE TABLE IF NOT EXISTS student_profile (
             id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -111,30 +212,41 @@ def create_table():
     """)
 
     conn.execute("""
-        INSERT OR IGNORE INTO student_profile
+        INSERT INTO student_profile
         (id, full_name, college, course, graduation_year, career_goal)
         VALUES (1, '', '', '', '', '')
+        ON CONFLICT(id) DO NOTHING
     """)
 
-    # Add user ownership columns to existing tables.
-    for table in ("applications", "skills", "interview_scores"):
+    # Add ownership columns to older databases.
+    if is_postgres:
 
-        columns = [
-            row["name"]
-            for row in conn.execute(
-                f"PRAGMA table_info({table})"
-            ).fetchall()
-        ]
-
-        if "user_id" not in columns:
+        for table in ("applications", "skills", "interview_scores"):
             conn.execute(
-                f"ALTER TABLE {table} ADD COLUMN user_id INTEGER"
+                f"ALTER TABLE {table} "
+                "ADD COLUMN IF NOT EXISTS user_id BIGINT"
             )
 
+    else:
+
+        for table in ("applications", "skills", "interview_scores"):
+
+            columns = [
+                row["name"]
+                for row in conn.execute(
+                    f"PRAGMA table_info({table})"
+                ).fetchall()
+            ]
+
+            if "user_id" not in columns:
+                conn.execute(
+                    f"ALTER TABLE {table} ADD COLUMN user_id INTEGER"
+                )
+
     # Separate profile for every account.
-    conn.execute("""
+    conn.execute(f"""
         CREATE TABLE IF NOT EXISTS student_profiles (
-            user_id INTEGER PRIMARY KEY,
+            user_id {user_id_type} PRIMARY KEY,
             full_name TEXT DEFAULT '',
             college TEXT DEFAULT '',
             course TEXT DEFAULT '',
@@ -144,10 +256,10 @@ def create_table():
         )
     """)
 
-    # Uploaded resumes table.
-    conn.execute("""
+    # Uploaded resume information.
+    conn.execute(f"""
         CREATE TABLE IF NOT EXISTS uploaded_resumes (
-            user_id INTEGER PRIMARY KEY,
+            user_id {user_id_type} PRIMARY KEY,
             original_filename TEXT NOT NULL,
             stored_filename TEXT NOT NULL,
             uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -155,6 +267,7 @@ def create_table():
         )
     """)
 
+    # Database indexes.
     conn.execute("""
         CREATE INDEX IF NOT EXISTS idx_applications_user
         ON applications(user_id)
@@ -197,6 +310,7 @@ def login_required(route_function):
 # =====================================
 
 @app.route("/register", methods=["GET", "POST"])
+
 def register():
 
     if "user_id" in session:
@@ -227,79 +341,89 @@ def register():
 
         conn = get_db()
 
-        existing_user = conn.execute(
-            "SELECT id FROM users WHERE email = ?",
-            (email,)
-        ).fetchone()
+        try:
+            existing_user = conn.execute(
+                "SELECT id FROM users WHERE email = ?",
+                (email,)
+            ).fetchone()
 
-        if existing_user:
+            if existing_user:
+                flash("An account with this email already exists.", "error")
+                return render_template("register.html")
+
+            password_hash = generate_password_hash(password)
+
+            conn.execute("""
+                INSERT INTO users (full_name, email, password_hash)
+                VALUES (?, ?, ?)
+            """, (full_name, email, password_hash))
+
+            user = conn.execute(
+                "SELECT id FROM users WHERE email = ?",
+                (email,)
+            ).fetchone()
+
+            user_id = user["id"]
+
+            user_count = conn.execute(
+                "SELECT COUNT(*) AS total FROM users"
+            ).fetchone()["total"]
+
+            if user_count == 1:
+
+                conn.execute("""
+                    UPDATE applications
+                    SET user_id = ?
+                    WHERE user_id IS NULL
+                """, (user_id,))
+
+                conn.execute("""
+                    UPDATE skills
+                    SET user_id = ?
+                    WHERE user_id IS NULL
+                """, (user_id,))
+
+                conn.execute("""
+                    UPDATE interview_scores
+                    SET user_id = ?
+                    WHERE user_id IS NULL
+                """, (user_id,))
+
+                old_profile = conn.execute("""
+                    SELECT * FROM student_profile WHERE id = 1
+                """).fetchone()
+
+                conn.execute("""
+                    INSERT INTO student_profiles
+                    (user_id, full_name, college, course,
+                     graduation_year, career_goal)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                """, (
+                    user_id,
+                    full_name or old_profile["full_name"],
+                    old_profile["college"],
+                    old_profile["course"],
+                    old_profile["graduation_year"],
+                    old_profile["career_goal"]
+                ))
+
+            else:
+
+                conn.execute("""
+                    INSERT INTO student_profiles
+                    (user_id, full_name, college, course,
+                     graduation_year, career_goal)
+                    VALUES (?, ?, '', '', '', '')
+                """, (user_id, full_name))
+
+            conn.commit()
+
+        except Exception:
+            conn.rollback()
+            raise
+
+        finally:
             conn.close()
-            flash("An account with this email already exists.", "error")
-            return render_template("register.html")
-
-        password_hash = generate_password_hash(password)
-
-        cursor = conn.execute("""
-            INSERT INTO users (full_name, email, password_hash)
-            VALUES (?, ?, ?)
-        """, (full_name, email, password_hash))
-
-        user_id = cursor.lastrowid
-
-        user_count = conn.execute(
-            "SELECT COUNT(*) AS total FROM users"
-        ).fetchone()["total"]
-
-        # First account receives the existing LaunchPad records.
-        if user_count == 1:
-
-            conn.execute("""
-                UPDATE applications
-                SET user_id = ?
-                WHERE user_id IS NULL
-            """, (user_id,))
-
-            conn.execute("""
-                UPDATE skills
-                SET user_id = ?
-                WHERE user_id IS NULL
-            """, (user_id,))
-
-            conn.execute("""
-                UPDATE interview_scores
-                SET user_id = ?
-                WHERE user_id IS NULL
-            """, (user_id,))
-
-            old_profile = conn.execute("""
-                SELECT * FROM student_profile WHERE id = 1
-            """).fetchone()
-
-            conn.execute("""
-                INSERT INTO student_profiles
-                (user_id, full_name, college, course,
-                 graduation_year, career_goal)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, (
-                user_id,
-                full_name or old_profile["full_name"],
-                old_profile["college"],
-                old_profile["course"],
-                old_profile["graduation_year"],
-                old_profile["career_goal"]
-            ))
-
-        else:
-
-            conn.execute("""
-                INSERT INTO student_profiles
-                (user_id, full_name, college, course,
-                 graduation_year, career_goal)
-                VALUES (?, ?, '', '', '', '')
-            """, (user_id, full_name))
-
-        conn.commit()
-        conn.close()
 
         session.clear()
         session["user_id"] = user_id
@@ -317,7 +441,6 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-
     if "user_id" in session:
         return redirect(url_for("home"))
 
@@ -326,13 +449,19 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
+        if not email or not password:
+            flash("Please enter your email and password.", "error")
+            return render_template("login.html")
+
         conn = get_db()
 
-        user = conn.execute("""
-            SELECT * FROM users WHERE email = ?
-        """, (email,)).fetchone()
+        try:
+            user = conn.execute("""
+                SELECT * FROM users WHERE email = ?
+            """, (email,)).fetchone()
 
-        conn.close()
+        finally:
+            conn.close()
 
         if user and check_password_hash(
             user["password_hash"], password
@@ -348,6 +477,7 @@ def login():
         flash("Incorrect email or password.", "error")
 
     return render_template("login.html")
+
 
 
 # =====================================
@@ -568,8 +698,6 @@ def home():
 
     recent_activity = applications[:5]
 
-    # APPLICATION COUNTS
-
     total = len(applications)
 
     applied = sum(
@@ -592,19 +720,13 @@ def home():
         if item["status"] == "Rejected"
     )
 
-    # APPLICATION RATES
-
     selection_rate = (
-        round((selected / total) * 100, 1)
-        if total else 0
+        round((selected / total) * 100, 1) if total else 0
     )
 
     interview_rate = (
-        round((interviews / total) * 100, 1)
-        if total else 0
+        round((interviews / total) * 100, 1) if total else 0
     )
-
-    # APPLICATION STATUS CHART
 
     if total:
 
@@ -628,8 +750,6 @@ def home():
         f"{applied_pct + interview_pct + selected_pct}%, "
         f"#d9d5cc {applied_pct + interview_pct + selected_pct}% 100%)"
     )
-
-    # SKILL SCORE
 
     level_scores = {
         "Beginner": 25,
@@ -700,12 +820,8 @@ def save_profile():
             career_goal = ?
         WHERE user_id = ?
     """, (
-        full_name,
-        college,
-        course,
-        graduation_year,
-        career_goal,
-        user_id
+        full_name, college, course,
+        graduation_year, career_goal, user_id
     ))
 
     conn.execute("""
@@ -778,7 +894,6 @@ def edit_application(application_id):
     if application is None:
 
         conn.close()
-
         flash("Application not found.", "error")
 
         return redirect(url_for("home"))
@@ -949,7 +1064,6 @@ def export_applications():
     conn.close()
 
     output = StringIO()
-
     writer = csv.writer(output)
 
     writer.writerow([
@@ -997,9 +1111,7 @@ def generate_resume():
     graduation_years = request.form.getlist("graduation_year[]")
 
     project_names = request.form.getlist("project_name[]")
-    project_descriptions = request.form.getlist(
-        "project_description[]"
-    )
+    project_descriptions = request.form.getlist("project_description[]")
 
     experience_roles = request.form.getlist("experience[]")
     company_names = request.form.getlist("company_name[]")
@@ -1095,20 +1207,17 @@ def generate_resume():
 
         story.append(Spacer(1, 7))
 
-    # PERSONAL HEADER
-
+    # Personal header.
     story.append(Paragraph(
         safe_text(data["full_name"]),
         styles["ResumeName"]
     ))
 
     contact_details = [
-        data["email"], data["phone"], data["location"]
-    ]
-
-    contact_details = [
         safe_text(item)
-        for item in contact_details if item
+        for item in [
+            data["email"], data["phone"], data["location"]
+        ] if item
     ]
 
     story.append(Paragraph(
@@ -1124,8 +1233,7 @@ def generate_resume():
 
     story.append(Spacer(1, 12))
 
-    # PROFESSIONAL SUMMARY
-
+    # Professional summary.
     if data["summary"]:
 
         add_section("Professional Summary")
@@ -1135,8 +1243,7 @@ def generate_resume():
             styles["ResumeBody"]
         ))
 
-    # EDUCATION
-
+    # Education.
     education_entries = []
 
     for college, course, year in zip(
@@ -1157,7 +1264,6 @@ def generate_resume():
         for college, course, year in education_entries:
 
             if college:
-
                 story.append(Paragraph(
                     safe_text(college),
                     styles["ResumeEntryTitle"]
@@ -1169,14 +1275,12 @@ def generate_resume():
             )
 
             if details:
-
                 story.append(Paragraph(
                     details,
                     styles["ResumeBody"]
                 ))
 
-    # SKILLS
-
+    # Skills.
     if data["skills"]:
 
         add_section("Skills")
@@ -1186,8 +1290,7 @@ def generate_resume():
             styles["ResumeBody"]
         ))
 
-    # PROJECTS
-
+    # Projects.
     project_entries = []
 
     for name, description in zip(
@@ -1207,21 +1310,18 @@ def generate_resume():
         for name, description in project_entries:
 
             if name:
-
                 story.append(Paragraph(
                     safe_text(name),
                     styles["ResumeEntryTitle"]
                 ))
 
             if description:
-
                 story.append(Paragraph(
                     safe_text(description),
                     styles["ResumeBody"]
                 ))
 
-    # WORK EXPERIENCE
-
+    # Work experience.
     experience_entries = []
 
     for role, company, description in zip(
@@ -1235,7 +1335,6 @@ def generate_resume():
         description = description.strip()
 
         if role or company or description:
-
             experience_entries.append(
                 (role, company, description)
             )
@@ -1252,23 +1351,18 @@ def generate_resume():
             )
 
             if heading:
-
                 story.append(Paragraph(
                     heading,
                     styles["ResumeEntryTitle"]
                 ))
 
             if description:
-
                 story.append(Paragraph(
                     safe_text(description),
                     styles["ResumeBody"]
                 ))
 
-    # GENERATE PDF
-
     document.build(story)
-
     pdf_buffer.seek(0)
 
     safe_filename = "".join(
@@ -1307,4 +1401,8 @@ def file_too_large(error):
 create_table()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(
+        debug=os.environ.get("FLASK_DEBUG", "false").lower() == "true",
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000))
+    )
