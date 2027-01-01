@@ -102,4 +102,13 @@ def test_empty_resume_is_rejected(client):
         follow_redirects=True,
     )
     assert response.status_code == 200
-    assert b"empty" in response.data.lower()
+
+    conn = launchpad.get_db()
+    try:
+        count = conn.execute(
+            "SELECT COUNT(*) AS total FROM uploaded_resumes WHERE user_id = ?",
+            (1,),
+        ).fetchone()["total"]
+        assert count == 0
+    finally:
+        conn.close()
