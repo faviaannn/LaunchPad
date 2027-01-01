@@ -1,0 +1,1750 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* =====================================
+   1. GLOBAL STYLES
+===================================== */
+
+:root {
+    --green: #24483f;
+    --green-light: #789487;
+    --green-pale: #e8eee8;
+    --cream: #f7f6f1;
+    --white: #ffffff;
+    --text: #29332e;
+    --muted: #78817b;
+    --border: #e4e7e1;
+    --orange: #c47755;
+    --red: #b85c52;
+    --yellow: #c49a4a;
+    --shadow: 0 8px 28px rgba(36, 72, 63, 0.06);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+h1, h2, h3 {
+    font-family: 'Manrope', sans-serif;
+    color: var(--green);
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* =====================================
+   2. NAVIGATION
+===================================== */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    min-height: 72px;
+    padding: 16px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(247, 246, 241, 0.96);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+}
+
+.logo {
+    font-family: 'Manrope', sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--green);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.nav-links a {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: var(--green);
+}
+
+/* =====================================
+   3. MAIN CONTAINER
+===================================== */
+
+.container {
+    width: 86%;
+    max-width: 1250px;
+    margin: 0 auto;
+}
+
+.content-section {
+    padding: 65px 0;
+    scroll-margin-top: 85px;
+}
+
+/* =====================================
+   4. WELCOME SECTION
+===================================== */
+
+.welcome-section {
+    margin: 45px 0 30px;
+    padding: 48px;
+    background: var(--green-pale);
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.eyebrow {
+    color: var(--orange);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.welcome-section h1 {
+    font-size: clamp(30px, 4vw, 45px);
+    margin-bottom: 12px;
+}
+
+.welcome-section > div > p:last-child {
+    color: var(--muted);
+}
+
+.welcome-note {
+    max-width: 230px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    border-left: 4px solid var(--orange);
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =====================================
+   5. DASHBOARD STATISTICS
+===================================== */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin: 28px 0 40px;
+}
+
+.stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stat-card h2 {
+    margin-top: 10px;
+    font-size: 32px;
+}
+
+/* =====================================
+   6. SECTION HEADINGS
+===================================== */
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.section-heading > p:last-child {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* =====================================
+   7. PLACEMENT ANALYTICS
+===================================== */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.analytics-card {
+    background: var(--white);
+    padding: 23px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.analytics-card p {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.analytics-card h3 {
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+.rate-card {
+    margin: 20px 0;
+}
+
+.rate-card > h3 {
+    font-size: 19px;
+    margin-bottom: 22px;
+}
+
+.analytics-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0 7px;
+    font-size: 13px;
+}
+
+.analytics-row span {
+    color: var(--muted);
+}
+
+.analytics-row strong {
+    color: var(--green);
+}
+
+.rate-grid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.analytics-note {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+/* =====================================
+   8. PROGRESS BARS
+===================================== */
+
+.progress-track {
+    width: 100%;
+    height: 9px;
+    background: #edf0eb;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--green-light);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* Application status colours */
+
+.progress-fill.applied {
+    background: var(--green-light);
+}
+
+.progress-fill.interview {
+    background: var(--yellow);
+}
+
+.progress-fill.selected {
+    background: var(--green);
+}
+
+.progress-fill.rejected {
+    background: var(--red);
+}
+
+/* Skill level colours */
+
+.progress-fill.beginner {
+    background: var(--orange);
+}
+
+.progress-fill.intermediate {
+    background: var(--yellow);
+}
+
+.progress-fill.advanced {
+    background: var(--green);
+}
+
+/* =====================================
+   9. FORMS
+===================================== */
+
+.form-card {
+    background: var(--white);
+    padding: 23px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 25px;
+}
+
+input, select, textarea {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    color: var(--text);
+    outline: none;
+    min-width: 0;
+}
+
+.form-card input,
+.form-card select {
+    flex: 1;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(120, 148, 135, 0.12);
+}
+
+button:not(:disabled) {
+    transition: 0.2s ease;
+}
+
+.form-card button,
+.interview-card button {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 20px;
+    background: var(--green);
+    color: var(--white);
+    font-weight: 600;
+}
+
+.form-card button:hover,
+.interview-card button:hover {
+    background: #18372f;
+    transform: translateY(-1px);
+}
+
+/* =====================================
+   10. APPLICATION SEARCH AND FILTER
+===================================== */
+
+.table-controls {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0 15px;
+}
+
+.table-controls input {
+    flex: 1;
+}
+
+.table-controls select {
+    min-width: 175px;
+}
+
+/* =====================================
+   11. TABLES
+===================================== */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th, td {
+    text-align: left;
+    padding: 17px 19px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    color: var(--green);
+    background: #f0f3ee;
+    font-weight: 700;
+}
+
+td {
+    color: var(--text);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* =====================================
+   12. APPLICATION STATUS BADGES
+===================================== */
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-badge.applied {
+    color: #527565;
+    background: #e7f0e9;
+}
+
+.status-badge.interview {
+    color: #94732e;
+    background: #f7f0dc;
+}
+
+.status-badge.selected {
+    color: #285b43;
+    background: #dcece1;
+}
+
+.status-badge.rejected {
+    color: #a64f48;
+    background: #f7e7e4;
+}
+
+.delete-btn {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 7px;
+    background: #f8e9e6;
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.delete-btn:hover {
+    background: #f1d6d1;
+}
+
+/* =====================================
+   13. SKILLS SECTION
+===================================== */
+
+.skills-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 17px;
+}
+
+.skill-card {
+    background: var(--white);
+    padding: 23px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+}
+
+.skill-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.skill-info h3 {
+    font-size: 17px;
+}
+
+.skill-level {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 20px;
+}
+
+.skill-level.beginner {
+    color: #a45c3f;
+    background: #f8e9df;
+}
+
+.skill-level.intermediate {
+    color: #92702d;
+    background: #f7f0dc;
+}
+
+.skill-level.advanced {
+    color: #285b43;
+    background: #dcece1;
+}
+
+.skill-card .progress-track {
+    margin-bottom: 17px;
+}
+
+.skill-summary {
+    background: var(--green-pale);
+    padding: 23px;
+    border-radius: 15px;
+    margin-top: 20px;
+}
+
+.skill-summary p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.skill-summary h3 {
+    font-size: 28px;
+    margin-top: 5px;
+}
+
+/* =====================================
+   14. INTERVIEW PREPARATION
+===================================== */
+
+.interview-card,
+.score-card,
+.history-card {
+    background: var(--white);
+    padding: 27px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+}
+
+.interview-card h3,
+.score-card h3,
+.history-card h3 {
+    font-size: 19px;
+    margin-bottom: 17px;
+}
+
+#question {
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.interview-card textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+    margin: 18px 0;
+}
+
+#feedback {
+    margin-top: 18px;
+    color: var(--green);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.score-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-bottom: 18px;
+}
+
+.score-stats p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.score-stats strong {
+    color: var(--green);
+}
+
+#performance-label {
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+/* =====================================
+   15. FOOTER
+===================================== */
+
+.footer {
+    margin-top: 40px;
+    padding: 28px 7%;
+    background: var(--green);
+    color: #e8eee8;
+    text-align: center;
+}
+
+.footer p {
+    font-size: 13px;
+    margin: 4px 0;
+}
+
+/* =====================================
+   16. RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 900px) {
+    .container {
+        width: 90%;
+    }
+
+    .stats-grid,
+    .analytics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .welcome-section {
+        align-items: flex-start;
+    }
+
+    .nav-links {
+        gap: 14px;
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        padding: 15px 5%;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .nav-links {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 5px;
+        gap: 18px;
+    }
+
+    .nav-links a {
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .container {
+        width: 90%;
+    }
+
+    .welcome-section {
+        flex-direction: column;
+        padding: 28px;
+        margin-top: 25px;
+    }
+
+    .welcome-section h1 {
+        font-size: 30px;
+    }
+
+    .welcome-note {
+        max-width: 100%;
+    }
+
+    .stats-grid,
+    .analytics-grid,
+    .rate-grid,
+    .skills-list {
+        grid-template-columns: 1fr;
+    }
+
+    .form-card {
+        flex-direction: column;
+    }
+
+    .form-card input,
+    .form-card select,
+    .form-card button {
+        width: 100%;
+    }
+
+    .table-controls {
+        flex-direction: column;
+    }
+
+    .table-controls select {
+        width: 100%;
+    }
+
+    .content-section {
+        padding: 45px 0;
+    }
+
+    .section-heading h2 {
+        font-size: 25px;
+    }
+
+    .interview-card,
+    .score-card,
+    .history-card {
+        padding: 20px;
+    }
+
+    .score-stats {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+/* =====================================
+   EDIT APPLICATION FEATURE
+===================================== */
+
+.edit-btn {
+    display: inline-block;
+    padding: 7px 12px;
+    margin-right: 5px;
+    border-radius: 7px;
+    background: #e8eee8;
+    color: #24483f;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.edit-btn:hover {
+    background: #d5e3d8;
+}
+
+.edit-form {
+    max-width: 650px;
+    flex-direction: column;
+}
+
+.edit-form label {
+    color: #24483f;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: -7px;
+}
+
+.edit-form input,
+.edit-form select {
+    width: 100%;
+}
+
+.cancel-link {
+    color: #78817b;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    padding: 8px;
+}
+/* CSV EXPORT BUTTON */
+
+.export-section {
+    margin: 20px 0;
+}
+
+.export-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    background-color: #24483f;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s ease;
+}
+
+.export-btn:hover {
+    background-color: #789487;
+    transform: translateY(-2px);
+}
+
+/* =====================================
+   RECENT ACTIVITY
+===================================== */
+
+.recent-activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.activity-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e8eee8;
+    border-radius: 12px;
+    transition: transform 0.2s ease;
+}
+
+.activity-card:hover {
+    transform: translateY(-2px);
+}
+
+.activity-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8eee8;
+    border-radius: 10px;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.activity-details {
+    flex: 1;
+}
+
+.activity-details h3 {
+    margin: 0 0 5px;
+    color: #24483f;
+    font-size: 16px;
+}
+
+.activity-details p {
+    margin: 0 0 5px;
+    color: #555555;
+    font-size: 14px;
+}
+
+.activity-details span {
+    color: #888888;
+    font-size: 12px;
+}
+
+.activity-empty {
+    padding: 24px;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 12px;
+    color: #789487;
+}
+
+@media (max-width: 600px) {
+    .activity-card {
+        flex-wrap: wrap;
+    }
+}
+
+/* =====================================
+   PLACEMENT JOURNEY TIMELINE
+===================================== */
+
+.journey-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 25px;
+    padding: 10px 0;
+}
+
+.journey-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    position: relative;
+    padding-bottom: 28px;
+}
+
+.journey-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 42px;
+    width: 2px;
+    height: calc(100% - 42px);
+    background: #dce6dd;
+}
+
+.journey-marker {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #24483f;
+    color: #ffffff;
+    border-radius: 50%;
+    font-weight: 700;
+    z-index: 1;
+}
+
+.rejected-marker {
+    background: #c47755;
+}
+
+.journey-info {
+    background: #ffffff;
+    border: 1px solid #e8eee8;
+    border-radius: 12px;
+    padding: 15px 18px;
+    flex: 1;
+}
+
+.journey-info h3 {
+    color: #24483f;
+    margin: 0 0 6px;
+    font-size: 17px;
+}
+
+.journey-info p {
+    color: #777777;
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+.journey-info strong {
+    color: #789487;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .journey-step {
+        gap: 12px;
+    }
+
+    .journey-info {
+        padding: 13px;
+    }
+}
+
+/* =====================================
+   APPLICATION DONUT CHART
+===================================== */
+
+.chart-card {
+    margin-top: 24px;
+    padding: 24px;
+}
+
+.donut-chart-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 50px;
+    flex-wrap: wrap;
+    padding: 25px 0;
+}
+
+.donut-chart {
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.donut-chart::before {
+    content: "";
+    position: absolute;
+    width: 135px;
+    height: 135px;
+    background: #ffffff;
+    border-radius: 50%;
+}
+
+.donut-chart-center {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.donut-chart-center strong {
+    font-size: 32px;
+    color: #24483f;
+}
+
+.donut-chart-center span {
+    font-size: 12px;
+    color: #888888;
+}
+
+.chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 180px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #555555;
+    font-size: 14px;
+}
+
+.legend-item strong {
+    margin-left: auto;
+    color: #24483f;
+}
+
+.legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.applied-dot {
+    background: #789487;
+}
+
+.interview-dot {
+    background: #c47755;
+}
+
+.selected-dot {
+    background: #24483f;
+}
+
+.rejected-dot {
+    background: #d9d5cc;
+}
+
+@media (max-width: 600px) {
+    .donut-chart-layout {
+        gap: 25px;
+    }
+
+    .donut-chart {
+        width: 180px;
+        height: 180px;
+    }
+
+    .donut-chart::before {
+        width: 115px;
+        height: 115px;
+    }
+}
+/* =====================================
+   STUDENT PROFILE
+===================================== */
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 26px;
+    background: #ffffff;
+    border: 1px solid #e8eee8;
+    border-radius: 14px;
+    margin-top: 20px;
+}
+
+.profile-avatar {
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e8eee8;
+    font-size: 36px;
+}
+
+.profile-details {
+    flex: 1;
+}
+
+.profile-details h3 {
+    margin: 0 0 6px;
+    color: #24483f;
+    font-size: 21px;
+}
+
+.profile-details > p {
+    margin: 0 0 20px;
+    color: #789487;
+}
+
+.profile-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 11px 0;
+    border-top: 1px solid #edf0eb;
+}
+
+.profile-info span {
+    color: #777777;
+    font-size: 14px;
+}
+
+.profile-info strong {
+    color: #24483f;
+    font-size: 14px;
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .profile-card {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .profile-info {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .profile-info strong {
+        text-align: left;
+    }
+}
+
+/* =====================================
+   EDITABLE STUDENT PROFILE
+===================================== */
+
+.profile-form {
+    width: 100%;
+    margin-top: 18px;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px 0;
+    border-top: 1px solid #edf0eb;
+}
+
+.profile-info label {
+    color: #24483f;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-info input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #dfe6df;
+    border-radius: 8px;
+    background: #f9faf7;
+    color: #24483f;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.profile-info input:focus {
+    border-color: #789487;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(120, 148, 135, 0.12);
+}
+
+.profile-save-btn {
+    margin-top: 20px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #24483f;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.profile-save-btn:hover {
+    background: #789487;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+    .profile-save-btn {
+        width: 100%;
+    }
+}
+
+/* =====================================
+   RESUME BUILDER PAGE
+===================================== */
+
+.resume-page {
+    max-width: 850px;
+    width: 90%;
+    margin: 50px auto;
+    padding-bottom: 60px;
+}
+
+.resume-page .section-heading {
+    margin-bottom: 30px;
+}
+
+.resume-page .section-heading h1 {
+    color: #24483f;
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.resume-page .section-heading > p:last-child {
+    color: #789487;
+}
+
+.resume-card {
+    background: #ffffff;
+    padding: 28px;
+    margin-bottom: 22px;
+    border: 1px solid #e8eee8;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px rgba(36, 72, 63, 0.04);
+}
+
+.resume-card h2 {
+    color: #24483f;
+    font-size: 20px;
+    margin: 0 0 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e8eee8;
+}
+
+.resume-card label {
+    display: block;
+    color: #40594f;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 16px 0 8px;
+}
+
+.resume-card input,
+.resume-card textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border: 1px solid #dfe6df;
+    border-radius: 8px;
+    background: #f9faf7;
+    color: #24483f;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.resume-card textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.resume-card input:focus,
+.resume-card textarea:focus {
+    border-color: #789487;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(120, 148, 135, 0.12);
+}
+
+.resume-card input::placeholder,
+.resume-card textarea::placeholder {
+    color: #a3aaa3;
+}
+
+.resume-page .profile-save-btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 8px;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+}
+
+@media (max-width: 600px) {
+    .resume-page {
+        width: 92%;
+        margin-top: 30px;
+    }
+
+    .resume-page .section-heading h1 {
+        font-size: 28px;
+    }
+
+    .resume-card {
+        padding: 20px;
+    }
+}
+
+/* =====================================
+   RESUME LIVE PREVIEW
+===================================== */
+
+.resume-preview {
+    margin-top: 35px;
+}
+
+.resume-preview > h2 {
+    color: #24483f;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.preview-note {
+    color: #789487;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.preview-paper {
+    background: #ffffff;
+    padding: 40px;
+    border: 1px solid #e3e8e1;
+    border-radius: 8px;
+    box-shadow: 0 8px 25px rgba(36, 72, 63, 0.07);
+}
+
+.preview-paper h1 {
+    text-align: center;
+    color: #24483f;
+    font-size: 27px;
+    margin: 0 0 8px;
+}
+
+.preview-paper > p:first-of-type {
+    text-align: center;
+    color: #777777;
+    font-size: 12px;
+    margin-bottom: 22px;
+}
+
+.preview-paper hr {
+    border: none;
+    border-top: 2px solid #789487;
+    margin-bottom: 22px;
+}
+
+.preview-paper h3 {
+    color: #24483f;
+    font-size: 14px;
+    margin-top: 22px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e8eee8;
+    text-transform: uppercase;
+}
+
+.preview-paper p {
+    color: #555555;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .preview-paper {
+        padding: 22px;
+    }
+
+    .preview-paper h1 {
+        font-size: 22px;
+    }
+}
+
+/* =====================================
+   PROFESSIONAL RESUME PREVIEW
+===================================== */
+
+.resume-preview {
+    margin-top: 40px;
+}
+
+.resume-preview > h2 {
+    color: #24483f;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.preview-note {
+    color: #789487;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.preview-paper {
+    background: #ffffff;
+    max-width: 750px;
+    min-height: 650px;
+    margin: 0 auto;
+    padding: 55px 60px;
+    border: 1px solid #e1e7df;
+    border-radius: 4px;
+    box-shadow: 0 12px 35px rgba(36, 72, 63, 0.10);
+    color: #333;
+}
+
+.preview-paper h1 {
+    text-align: center;
+    color: #24483f;
+    font-size: 30px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.preview-paper > p:first-of-type {
+    text-align: center;
+    color: #68756d;
+    font-size: 12px;
+    margin-bottom: 25px;
+}
+
+.preview-paper hr {
+    border: none;
+    border-top: 2px solid #789487;
+    margin: 20px 0 28px;
+}
+
+.preview-paper h3 {
+    color: #24483f;
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin-top: 25px;
+    margin-bottom: 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #dce5dc;
+    text-transform: uppercase;
+}
+
+.preview-paper p {
+    color: #4c554f;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .preview-paper {
+        padding: 25px 20px;
+        min-height: 500px;
+    }
+
+    .preview-paper h1 {
+        font-size: 23px;
+    }
+}
+
+/* =====================================
+   RESUME BUILDER - REMOVE BUTTONS
+===================================== */
+
+.remove-project-btn,
+.remove-experience-btn,
+.remove-education-btn {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 9px 16px;
+    background: #f8eeeb;
+    color: #a65f50;
+    border: 1px solid #ead5ce;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.remove-project-btn:hover,
+.remove-experience-btn:hover,
+.remove-education-btn:hover {
+    background: #a65f50;
+    color: #ffffff;
+    border-color: #a65f50;
+}
+
+/* =====================================
+   LAUNCHPAD - PROFESSIONAL RESUME PREVIEW
+===================================== */
+
+.preview-paper {
+    background: #ffffff;
+    max-width: 750px;
+    min-height: 700px;
+    margin: 20px auto;
+    padding: 55px 65px;
+    border: 1px solid #dce5dc;
+    border-radius: 3px;
+    box-shadow: 0 12px 35px rgba(36, 72, 63, 0.10);
+    font-family: Arial, sans-serif;
+}
+
+.preview-paper h1 {
+    color: #24483f;
+    text-align: center;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.preview-paper > p:first-of-type {
+    color: #68756d;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.preview-paper hr {
+    border: none;
+    border-top: 2px solid #789487;
+    margin: 20px 0 28px;
+}
+
+.preview-paper h3 {
+    color: #24483f;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-top: 27px;
+    margin-bottom: 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #dce5dc;
+}
+
+.preview-paper p {
+    color: #414b44;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .preview-paper {
+        padding: 25px 20px;
+        min-height: 500px;
+    }
+
+    .preview-paper h1 {
+        font-size: 23px;
+    }
+}
+
+/* =====================================
+   RESUME DOWNLOAD SUCCESS MESSAGE
+===================================== */
+
+.resume-success-message {
+    display: none;
+    margin-top: 15px;
+    padding: 14px;
+    text-align: center;
+    color: #24483f;
+    background: #eaf2eb;
+    border: 1px solid #cbdccb;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =====================================
+   CLEAR RESUME BUTTON
+===================================== */
+
+.clear-resume-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    background: #f8eeeb;
+    color: #a65f50;
+    border: 1px solid #ead5ce;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.clear-resume-btn:hover {
+    background: #a65f50;
+    color: white;
+}
+/* =====================================
+   RESUME UPLOAD SECTION
+===================================== */
+
+#resume-upload {
+    margin-bottom: 30px;
+    padding: 30px;
+    border: 1px solid #dce5dc;
+    border-radius: 14px;
+    background: #fbfcf8;
+}
+
+#resume-upload h2 {
+    color: #254b38;
+    margin-bottom: 12px;
+}
+
+#resume-upload p {
+    color: #68766b;
+    line-height: 1.6;
+}
+
+#resume-upload input[type="file"] {
+    display: block;
+    width: 100%;
+    margin: 12px 0 18px;
+    padding: 12px;
+    border: 1px solid #d5ded5;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.uploaded-resume-details {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 10px;
+    background: #edf3eb;
+    border-left: 4px solid #52785d;
+}
+
+.uploaded-resume-details h3 {
+    color: #254b38;
+    margin-bottom: 12px;
+}
+
+.uploaded-resume-details .profile-save-btn {
+    display: inline-block;
+    margin-top: 10px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#resume-upload button {
+    cursor: pointer;
+}
+/* =====================================
+   NAVIGATION LAYOUT FIX
+===================================== */
+
+.navbar {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.user-name {
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.logout-btn {
+    padding: 8px 14px;
+    border-radius: 7px;
+    background: var(--green);
+    color: white;
+    font-size: 13px;
+}
+
+.logout-btn:hover {
+    background: var(--green-light);
+}
+
+body {
+    overflow-x: hidden;
+}
+
+@media (max-width: 900px) {
+    .navbar {
+        justify-content: center;
+    }
+
+    .nav-links {
+        width: 100%;
+    }
+
+    .user-menu {
+        margin: 0 auto;
+    }
+}

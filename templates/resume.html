@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LaunchPad | Resume Builder</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <div class="logo">🚀 LaunchPad</div>
+
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Dashboard</a>
+            <a href="{{ url_for('home') }}#profile">My Profile</a>
+            <a href="#resume-upload">Upload Resume</a>
+            <a href="#resume-form">Resume Builder</a>
+        </div>
+    </nav>
+
+    <main class="resume-page">
+
+        <!-- PAGE HEADING -->
+        <div class="section-heading">
+            <p class="eyebrow">YOUR NEXT OPPORTUNITY</p>
+            <h1>Resume Builder</h1>
+            <p>Create a professional resume for your next opportunity.</p>
+        </div>
+
+        <!-- UPLOAD EXISTING RESUME -->
+        <section class="resume-card" id="resume-upload">
+
+            <h2>Upload Existing Resume</h2>
+
+            <p>
+                Already have a resume? Upload your PDF or Word document here.
+                You can download it whenever you need it.
+            </p>
+
+            <form action="{{ url_for('upload_resume') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <label for="resume_file">Choose your resume</label>
+
+                <input type="file"
+                       id="resume_file"
+                       name="resume_file"
+                       accept=".pdf,.docx"
+                       required>
+
+                <p class="preview-note">
+                    Accepted formats: PDF and DOCX. Maximum size: 5 MB.
+                </p>
+
+                <button type="submit" class="profile-save-btn">
+                    Upload My Resume
+                </button>
+
+            </form>
+
+            {% if uploaded_resume %}
+
+                <div class="uploaded-resume-details">
+
+                    <h3>Your Uploaded Resume</h3>
+
+                    <p>
+                        <strong>File:</strong>
+                        {{ uploaded_resume.original_filename }}
+                    </p>
+
+                    <p>
+                        <strong>Uploaded:</strong>
+                        {{ uploaded_resume.uploaded_at }}
+                    </p>
+
+                    <a href="{{ url_for('download_uploaded_resume') }}"
+                       class="profile-save-btn">
+                        Download Uploaded Resume
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <p class="preview-note">
+                    You haven't uploaded a resume yet.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <!-- EXISTING RESUME BUILDER -->
+        <form id="resume-form"
+              action="{{ url_for('generate_resume') }}"
+              method="POST">
+
+            <!-- PERSONAL INFORMATION -->
+            <section class="resume-card">
+
+                <h2>Personal Information</h2>
+
+                <label>Full Name</label>
+                <input type="text"
+                       name="full_name"
+                       placeholder="Your full name"
+                       required>
+
+                <label>Email Address</label>
+                <input type="email"
+                       name="email"
+                       placeholder="your@email.com"
+                       required>
+
+                <label>Phone Number</label>
+                <input type="text"
+                       name="phone"
+                       placeholder="Your contact number">
+
+                <label>Location</label>
+                <input type="text"
+                       name="location"
+                       placeholder="City, Country">
+
+                <label>Professional Summary</label>
+                <textarea name="summary"
+                          rows="4"
+                          placeholder="Write a short introduction about yourself"></textarea>
+
+            </section>
+
+            <!-- EDUCATION -->
+            <section class="resume-card">
+
+                <h2>Education</h2>
+
+                <div id="education-container">
+
+                    <div class="education-entry">
+
+                        <label>College / University</label>
+                        <input type="text"
+                               name="college[]"
+                               placeholder="College or university name">
+
+                        <label>Course / Degree</label>
+                        <input type="text"
+                               name="course[]"
+                               placeholder="e.g. BSc Information Technology">
+
+                        <label>Graduation Year</label>
+                        <input type="text"
+                               name="graduation_year[]"
+                               placeholder="e.g. 2027">
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                        id="add-education-btn"
+                        class="profile-save-btn">
+                    + Add Another Education
+                </button>
+
+            </section>
+
+            <!-- SKILLS -->
+            <section class="resume-card">
+
+                <h2>Skills</h2>
+
+                <label>Your Skills</label>
+                <textarea name="skills"
+                          rows="3"
+                          placeholder="Python, HTML, CSS, Communication..."></textarea>
+
+            </section>
+
+            <!-- PROJECTS -->
+            <section class="resume-card">
+
+                <h2>Projects</h2>
+
+                <div id="projects-container">
+
+                    <div class="project-entry">
+
+                        <label>Project Name</label>
+                        <input type="text"
+                               name="project_name[]"
+                               placeholder="e.g. LaunchPad">
+
+                        <label>Project Description</label>
+                        <textarea name="project_description[]"
+                                  rows="4"
+                                  placeholder="Describe what you built and the technologies used"></textarea>
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                        id="add-project-btn"
+                        class="profile-save-btn">
+                    + Add Another Project
+                </button>
+
+            </section>
+
+            <!-- WORK EXPERIENCE -->
+            <section class="resume-card">
+
+                <h2>Work Experience</h2>
+
+                <div id="experience-container">
+
+                    <div class="experience-entry">
+
+                        <label>Job Title / Internship Role</label>
+                        <input type="text"
+                               name="experience[]"
+                               placeholder="e.g. Web Development Intern">
+
+                        <label>Company Name</label>
+                        <input type="text"
+                               name="company_name[]"
+                               placeholder="e.g. ABC Technologies">
+
+                        <label>Experience Description</label>
+                        <textarea name="experience_description[]"
+                                  rows="4"
+                                  placeholder="Describe your responsibilities or achievements"></textarea>
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                        id="add-experience-btn"
+                        class="profile-save-btn">
+                    + Add Another Experience
+                </button>
+
+            </section>
+
+            <!-- RESUME PREVIEW -->
+            <div class="resume-preview">
+
+                <h2>Resume Preview</h2>
+
+                <p class="preview-note">
+                    Your resume details will appear here as you type.
+                </p>
+
+                <div class="preview-paper">
+
+                    <h1 id="preview-name">Your Name</h1>
+
+                    <p id="preview-contact">
+                        Email | Phone | Location
+                    </p>
+
+                    <hr>
+
+                    <h3>Professional Summary</h3>
+                    <p id="preview-summary">
+                        Your professional summary will appear here.
+                    </p>
+
+                    <h3>Education</h3>
+                    <p id="preview-education">
+                        Your education details will appear here.
+                    </p>
+
+                    <h3>Skills</h3>
+                    <p id="preview-skills">
+                        Your skills will appear here.
+                    </p>
+
+                    <h3>Projects</h3>
+                    <p id="preview-project">
+                        Your project details will appear here.
+                    </p>
+
+                    <h3>Work Experience</h3>
+                    <p id="preview-experience">
+                        Your experience details will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- CLEAR RESUME BUTTON -->
+            <button type="button"
+                    id="clear-resume-btn"
+                    class="clear-resume-btn">
+                Clear Resume Form
+            </button>
+
+            <!-- GENERATE PDF BUTTON -->
+            <button type="submit"
+                    class="profile-save-btn"
+                    id="generate-resume-btn">
+                Generate My Resume PDF
+            </button>
+
+            <!-- DOWNLOAD SUCCESS MESSAGE -->
+            <p id="resume-success-message"
+               class="resume-success-message"
+               role="status">
+            </p>
+
+        </form>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Application | LaunchPad</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="{{ url_for('home') }}" class="logo">
+        🚀 LaunchPad
+    </a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Back to Dashboard</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <section class="content-section">
+
+        <div class="section-heading">
+            <p class="eyebrow">UPDATE YOUR PROGRESS</p>
+            <h2>Edit Application</h2>
+            <p>Update the details of your job application.</p>
+        </div>
+
+        <form method="POST"
+              class="form-card edit-form">
+
+            <label for="company">Company Name</label>
+            <input
+                type="text"
+                id="company"
+                name="company"
+                value="{{ application.company }}"
+                required
+            >
+
+            <label for="role">Job Role</label>
+            <input
+                type="text"
+                id="role"
+                name="role"
+                value="{{ application.role }}"
+                required
+            >
+
+            <label for="status">Application Status</label>
+            <select id="status" name="status" required>
+
+                <option value="Applied"
+                    {% if application.status == 'Applied' %}selected{% endif %}>
+                    Applied
+                </option>
+
+                <option value="Interview"
+                    {% if application.status == 'Interview' %}selected{% endif %}>
+                    Interview
+                </option>
+
+                <option value="Selected"
+                    {% if application.status == 'Selected' %}selected{% endif %}>
+                    Selected
+                </option>
+
+                <option value="Rejected"
+                    {% if application.status == 'Rejected' %}selected{% endif %}>
+                    Rejected
+                </option>
+
+            </select>
+
+            <label for="applied_date">Date Applied</label>
+            <input
+                type="date"
+                id="applied_date"
+                name="applied_date"
+                value="{{ application.applied_date }}"
+                required
+            >
+
+            <button type="submit">
+                Save Changes
+            </button>
+
+            <a href="{{ url_for('home') }}" class="cancel-link">
+                Cancel
+            </a>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <p>Made with purpose. Built for your future. 🚀</p>
+    <p>LaunchPad | Placement Assistant</p>
+</footer>
+
+</body>
+</html>

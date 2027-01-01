@@ -1,0 +1,930 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LaunchPad | Placement Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<!-- NAVIGATION -->
+<nav class="navbar">
+
+    <a href="#dashboard" class="logo">
+        🚀 LaunchPad
+    </a>
+
+    <div class="nav-links">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#applications">Applications</a>
+        <a href="#skills">Skills</a>
+        <a href="#interview">Interview Prep</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#profile">My Profile</a>
+        <a href="{{ url_for('resume_builder') }}">Resume Builder</a>
+    </div>
+
+    <div class="user-menu">
+        <span class="user-name">
+            Hello, {{ session.get('user_name', 'Student') }}!
+        </span>
+
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            Logout
+        </a>
+    </div>
+
+</nav>
+
+
+
+<main class="container" id="dashboard">
+
+
+    <!-- WELCOME SECTION -->
+    <section class="welcome-section">
+
+        <div>
+            <p class="eyebrow">YOUR CAREER STARTS HERE</p>
+
+            <h1>Welcome to LaunchPad.</h1>
+
+            <p>
+                Your personal space to prepare, track and land your dream job.
+            </p>
+        </div>
+
+        <div class="welcome-note">
+            <p>
+                Small steps every day lead to big opportunities.
+            </p>
+        </div>
+
+    </section>
+
+
+    <!-- DASHBOARD STATISTICS -->
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Applications</p>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Interviews</p>
+            <h2>{{ interviews }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Selected</p>
+            <h2>{{ selected }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Skills Added</p>
+            <h2>{{ skill_count }}</h2>
+        </div>
+
+    </section>
+
+
+<!-- =====================================
+     STUDENT PROFILE
+===================================== -->
+
+<section class="content-section" id="profile">
+
+    <div class="section-heading">
+        <p class="eyebrow">YOUR PERSONAL SPACE</p>
+        <h2>My Profile</h2>
+        <p>Manage your details and career goals.</p>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="profile-avatar">
+            🎓
+        </div>
+
+        <div class="profile-details">
+
+            <h3>{{ profile["full_name"] or "My Career Profile" }}</h3>
+
+            <p>{{ profile["course"] or "Student | Future Professional" }}</p>
+
+            <form action="{{ url_for('save_profile') }}" method="POST"
+                  class="profile-form">
+
+                <div class="profile-info">
+                    <label for="full_name">Full Name</label>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        value="{{ profile['full_name'] }}"
+                        placeholder="Enter your full name"
+                    >
+                </div>
+
+                <div class="profile-info">
+                    <label for="college">College</label>
+                    <input
+                        type="text"
+                        id="college"
+                        name="college"
+                        value="{{ profile['college'] }}"
+                        placeholder="Enter your college name"
+                    >
+                </div>
+
+                <div class="profile-info">
+                    <label for="course">Course</label>
+                    <input
+                        type="text"
+                        id="course"
+                        name="course"
+                        value="{{ profile['course'] }}"
+                        placeholder="e.g. BSc Information Technology"
+                    >
+                </div>
+
+                <div class="profile-info">
+                    <label for="graduation_year">Graduation Year</label>
+                    <input
+                        type="text"
+                        id="graduation_year"
+                        name="graduation_year"
+                        value="{{ profile['graduation_year'] }}"
+                        placeholder="e.g. 2027"
+                    >
+                </div>
+
+                <div class="profile-info">
+                    <label for="career_goal">Career Goal</label>
+                    <input
+                        type="text"
+                        id="career_goal"
+                        name="career_goal"
+                        value="{{ profile['career_goal'] }}"
+                        placeholder="e.g. Software Developer"
+                    >
+                </div>
+
+                <button type="submit" class="profile-save-btn">
+                    Save Profile
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+</section>
+
+
+    
+<!-- =====================================
+     RECENT ACTIVITY
+===================================== -->
+
+<section class="content-section" id="recent-activity">
+
+    <div class="section-heading">
+        <p class="eyebrow">YOUR LATEST UPDATES</p>
+        <h2>Recent Activity</h2>
+        <p>Your five most recently added applications.</p>
+    </div>
+
+    <div class="recent-activity-list">
+
+        {% for application in recent_activity %}
+
+        <div class="activity-card">
+
+            <div class="activity-icon">
+                💼
+            </div>
+
+            <div class="activity-details">
+                <h3>{{ application.company }}</h3>
+                <p>{{ application.role }}</p>
+                <span>{{ application.applied_date }}</span>
+            </div>
+
+            <span class="status-badge {{ application.status|lower }}">
+                {{ application.status }}
+            </span>
+
+        </div>
+
+        {% else %}
+
+        <div class="activity-empty">
+            <p>No recent activity yet.</p>
+            <p>Add your first application to see it here!</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+    
+<!-- =====================================
+     PLACEMENT JOURNEY TIMELINE
+===================================== -->
+
+<section class="content-section" id="placement-journey">
+
+    <div class="section-heading">
+        <p class="eyebrow">YOUR CAREER JOURNEY</p>
+        <h2>Placement Journey</h2>
+        <p>See where your applications currently stand.</p>
+    </div>
+
+    <div class="journey-timeline">
+
+        <div class="journey-step">
+            <div class="journey-marker">1</div>
+            <div class="journey-info">
+                <h3>Applied</h3>
+                <p>Applications submitted</p>
+                <strong>{{ applied }} applications</strong>
+            </div>
+        </div>
+
+        <div class="journey-step">
+            <div class="journey-marker">2</div>
+            <div class="journey-info">
+                <h3>Interview</h3>
+                <p>Interview opportunities received</p>
+                <strong>{{ interviews }} applications</strong>
+            </div>
+        </div>
+
+        <div class="journey-step">
+            <div class="journey-marker">3</div>
+            <div class="journey-info">
+                <h3>Selected</h3>
+                <p>Successful applications</p>
+                <strong>{{ selected }} applications</strong>
+            </div>
+        </div>
+
+        <div class="journey-step">
+            <div class="journey-marker rejected-marker">!</div>
+            <div class="journey-info">
+                <h3>Rejected</h3>
+                <p>Applications that didn't move forward</p>
+                <strong>{{ rejected }} applications</strong>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+    <!-- PLACEMENT ANALYTICS -->
+    <section class="content-section" id="analytics">
+
+        <div class="section-heading">
+
+            <p class="eyebrow">YOUR PROGRESS</p>
+
+            <h2>Placement Analytics</h2>
+
+            <p>
+                Understand how your placement journey is progressing.
+            </p>
+
+        </div>
+
+
+        <div class="analytics-grid">
+
+            <div class="analytics-card">
+                <p>Applied</p>
+                <h3>{{ applied }}</h3>
+            </div>
+
+            <div class="analytics-card">
+                <p>Interview</p>
+                <h3>{{ interviews }}</h3>
+            </div>
+
+            <div class="analytics-card">
+                <p>Selected</p>
+                <h3>{{ selected }}</h3>
+            </div>
+
+            <div class="analytics-card">
+                <p>Rejected</p>
+                <h3>{{ rejected }}</h3>
+            </div>
+
+        </div>
+
+
+        <!-- APPLICATION STATUS OVERVIEW -->
+        <div class="analytics-card rate-card">
+
+            <h3>Application Status Overview</h3>
+
+            {% for label, count in [
+                ('Applied', applied),
+                ('Interview', interviews),
+                ('Selected', selected),
+                ('Rejected', rejected)
+            ] %}
+
+            <div class="analytics-row">
+
+                <span>{{ label }}</span>
+
+                <strong>{{ count }}</strong>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-fill {{ label|lower }}"
+                     style="width: {{ (count / total * 100) if total else 0 }}%;">
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+<!-- APPLICATION DISTRIBUTION DONUT CHART -->
+
+<div class="analytics-card chart-card">
+
+    <div class="section-heading">
+        <p class="eyebrow">APPLICATION BREAKDOWN</p>
+        <h3>Application Distribution</h3>
+        <p>See how your applications are distributed.</p>
+    </div>
+
+    <div class="donut-chart-layout">
+
+        <div
+            class="donut-chart"
+            style="background: {{ chart_gradient }};"
+        >
+            <div class="donut-chart-center">
+                <strong>{{ total }}</strong>
+                <span>Applications</span>
+            </div>
+        </div>
+
+        <div class="chart-legend">
+
+            <div class="legend-item">
+                <span class="legend-dot applied-dot"></span>
+                <span>Applied</span>
+                <strong>{{ applied_pct }}%</strong>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot interview-dot"></span>
+                <span>Interview</span>
+                <strong>{{ interview_pct }}%</strong>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot selected-dot"></span>
+                <span>Selected</span>
+                <strong>{{ selected_pct }}%</strong>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot rejected-dot"></span>
+                <span>Rejected</span>
+                <strong>{{ rejected_pct }}%</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+        <!-- SUCCESS RATES -->
+        <div class="analytics-grid rate-grid">
+
+            <div class="analytics-card">
+                <p>Selection Rate</p>
+                <h3>{{ selection_rate }}%</h3>
+            </div>
+
+            <div class="analytics-card">
+                <p>Interview Status Rate</p>
+                <h3>{{ interview_rate }}%</h3>
+            </div>
+
+        </div>
+
+        <p class="analytics-note">
+            Percentages represent the share of recorded applications
+            currently in each status.
+        </p>
+
+    </section>
+
+
+
+    <!-- APPLICATION TRACKER -->
+    <section class="content-section" id="applications">
+
+        <div class="section-heading">
+
+            <p class="eyebrow">STAY ORGANIZED</p>
+
+            <h2>Application Tracker</h2>
+
+            <p>
+                Keep track of the opportunities you apply for.
+            </p>
+            <div class="export-section">
+    <a href="{{ url_for('export_applications') }}" class="export-btn">
+        ↓ Download Applications CSV
+    </a>
+</div>
+
+        </div>
+
+
+        <!-- ADD APPLICATION FORM -->
+        <form action="/add" method="POST" class="form-card">
+
+            <input
+                type="text"
+                name="company"
+                placeholder="Company name"
+                required
+            >
+
+            <input
+                type="text"
+                name="role"
+                placeholder="Job role"
+                required
+            >
+
+            <select name="status" required>
+
+                <option value="Applied">Applied</option>
+                <option value="Interview">Interview</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+
+            </select>
+
+            <input
+                type="date"
+                name="applied_date"
+                required
+            >
+
+            <button type="submit">
+                Add Application
+            </button>
+
+        </form>
+
+
+        <!-- SEARCH AND FILTER -->
+        <div class="table-controls">
+
+            <input
+                type="text"
+                id="application-search"
+                placeholder="Search company or role..."
+            >
+
+            <select id="status-filter">
+
+                <option value="">All Statuses</option>
+                <option value="Applied">Applied</option>
+                <option value="Interview">Interview</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- APPLICATION TABLE -->
+        <div class="table-wrapper">
+
+            <table id="applications-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Company</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Date Applied</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for application in applications %}
+
+                    <tr
+                        class="application-row"
+                        data-company="{{ application.company|lower }}"
+                        data-role="{{ application.role|lower }}"
+                        data-status="{{ application.status }}"
+                    >
+
+                        <td>
+                            {{ application.company }}
+                        </td>
+
+                        <td>
+                            {{ application.role }}
+                        </td>
+
+                        <td>
+
+                            <span class="status-badge {{ application.status|lower }}">
+                                {{ application.status }}
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ application.applied_date }}
+                        </td>
+
+
+                        <!-- SEPARATE EDIT AND DELETE ACTIONS -->
+                        <td>
+
+                            <a
+                                href="{{ url_for('edit_application', application_id=application.id) }}"
+                                class="edit-btn"
+                            >
+                                Edit
+                            </a>
+
+
+                            <form
+                                action="{{ url_for('delete_application', application_id=application.id) }}"
+                                method="POST"
+                                style="display: inline;"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="delete-btn"
+                                >
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">
+                            No applications added yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <p id="no-search-results" hidden>
+            No matching applications found.
+        </p>
+
+    </section>
+
+
+
+    <!-- SKILLS TRACKER -->
+    <section class="content-section" id="skills">
+
+        <div class="section-heading">
+
+            <p class="eyebrow">KEEP IMPROVING</p>
+
+            <h2>My Skills</h2>
+
+            <p>
+                Track the skills you're developing for your career.
+            </p>
+
+        </div>
+
+
+        <!-- ADD SKILL FORM -->
+        <form action="/add_skill" method="POST" class="form-card">
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Enter a skill"
+                required
+            >
+
+            <select name="level" required>
+
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+
+            </select>
+
+            <button type="submit">
+                Add Skill
+            </button>
+
+        </form>
+
+
+        <!-- SKILLS LIST -->
+        <div class="skills-list">
+
+            {% for skill in skills %}
+
+            <div class="skill-card">
+
+                <div class="skill-info">
+
+                    <h3>{{ skill.name }}</h3>
+
+                    <span class="skill-level {{ skill.level|lower }}">
+                        {{ skill.level }}
+                    </span>
+
+                </div>
+
+
+                <div class="progress-track">
+
+                    <div
+                        class="progress-fill {{ skill.level|lower }}"
+                        style="width: {% if skill.level == 'Beginner' %}25%{% elif skill.level == 'Intermediate' %}60%{% else %}90%{% endif %};"
+                    >
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    action="{{ url_for('delete_skill', skill_id=skill.id) }}"
+                    method="POST"
+                >
+
+                    <button type="submit" class="delete-btn">
+                        Remove Skill
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            {% else %}
+
+            <p>
+                No skills added yet. Start building your skill profile!
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- OVERALL SKILL SCORE -->
+        <div class="skill-summary">
+
+            <p>Overall Skill Score</p>
+
+            <h3>{{ overall_skill_score }}%</h3>
+
+        </div>
+
+    </section>
+
+
+
+   
+<!-- =====================================
+     INTERVIEW PREPARATION
+===================================== -->
+
+<section class="content-section" id="interview">
+
+    <div class="section-heading">
+
+        <p class="eyebrow">PRACTICE MAKES PROGRESS</p>
+
+        <h2>Interview Preparation</h2>
+
+        <p>
+            Practise common interview questions and improve your answers.
+        </p>
+
+    </div>
+
+    <!-- INTERVIEW QUESTION CARD -->
+    <div class="interview-card">
+
+        <h3>Practice Question</h3>
+
+        <p>Choose a category to practise questions for a specific interview area.</p>
+
+        <label for="question-category">Question Category</label>
+
+        <select id="question-category">
+            <option value="all">All Questions</option>
+            <option value="personal">Personal Introduction</option>
+            <option value="technical">Technical Questions</option>
+            <option value="hr">HR Questions</option>
+            <option value="situational">Situational Questions</option>
+            <option value="project">Project-Based Questions</option>
+            <option value="behavioural">Communication & Behavioural</option>
+        </select>
+
+        <p id="question">
+            Loading question...
+        </p>
+
+        <button type="button" id="next-question">
+            Next Question
+        </button>
+
+        <textarea
+            id="answer"
+            placeholder="Write your answer here..."
+            rows="6"
+        ></textarea>
+
+        <button type="button" id="evaluate-answer">
+            Evaluate My Answer
+        </button>
+
+        <div id="feedback" aria-live="polite"></div>
+
+    </div>
+
+    <!-- INTERVIEW PERFORMANCE -->
+    <div class="score-card">
+
+        <h3>Your Practice Performance</h3>
+
+        <div class="score-stats">
+
+            <p>
+                Questions attempted:
+                <strong id="answers-count">0</strong>
+            </p>
+
+            <p>
+                Average score:
+                <strong id="average-score">0%</strong>
+            </p>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div
+                class="progress-fill"
+                id="interview-progress"
+                style="width: 0%;"
+            ></div>
+
+        </div>
+
+        <p id="performance-label">
+            Start practising to see your progress!
+        </p>
+
+    </div>
+
+    <!-- PREVIOUS INTERVIEW SCORES -->
+    <div class="history-card">
+
+        <h3>Previous Interview Scores</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Score</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for score in interview_history %}
+
+                    <tr>
+                        <td>{{ score.score }}%</td>
+                        <td class="interview-date" data-date="{{ score.created_at }}">
+                             {{ score.created_at }}
+                         </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="2">
+                            No interview scores yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <p>Made with purpose. Built for your future. 🚀</p>
+
+    <p>LaunchPad | Placement Assistant</p>
+
+</footer>
+
+
+
+<!-- JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script>
+    document.querySelectorAll(".interview-date").forEach(cell => {
+        const rawDate = cell.dataset.date;
+
+        if (!rawDate) return;
+
+        // SQLite CURRENT_TIMESTAMP stores dates in UTC.
+        const date = new Date(rawDate.replace(" ", "T") + "Z");
+
+        if (isNaN(date.getTime())) return;
+
+        cell.textContent = new Intl.DateTimeFormat("en-IN", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+        }).format(date);
+    });
+</script>
+
+</body>
+</html>
