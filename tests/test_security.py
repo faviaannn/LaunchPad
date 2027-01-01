@@ -260,3 +260,34 @@ def test_resume_upload_download_and_pdf_generation_are_csrf_protected(client):
     assert generated.status_code == 200
     assert generated.mimetype == "application/pdf"
     assert generated.data.startswith(b"%PDF")
+
+
+def test_legacy_render_host_redirects_to_primary_service(client, monkeypatch):
+    monkeypatch.setenv(
+        "CANONICAL_URL",
+        "https://launchpad-1-6359.onrender.com",
+    )
+
+    response = client.get(
+        "/login?next=%2Fdashboard",
+        base_url="https://launchpad-r8kt.onrender.com",
+    )
+
+    assert response.status_code == 308
+    assert response.headers["Location"] == (
+        "https://launchpad-1-6359.onrender.com/login?next=%2Fdashboard"
+    )
+
+
+def test_primary_render_host_does_not_redirect(client, monkeypatch):
+    monkeypatch.setenv(
+        "CANONICAL_URL",
+        "https://launchpad-1-6359.onrender.com",
+    )
+
+    response = client.get(
+        "/login",
+        base_url="https://launchpad-1-6359.onrender.com",
+    )
+
+    assert response.status_code == 200
