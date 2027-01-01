@@ -36,6 +36,10 @@ def create_user(client):
         },
     )
     assert response.status_code == 302
+    # Registration establishes the authenticated session; render the dashboard
+    # to issue a fresh CSRF token for subsequent authenticated POST requests.
+    dashboard = client.get("/")
+    assert dashboard.status_code == 200
     with client.session_transaction() as session:
         return session["_csrf_token"]
 
