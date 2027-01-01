@@ -92,6 +92,12 @@ Never commit passwords, database connection strings, secret keys, virtual enviro
 LaunchPad/
 ├── app.py
 ├── requirements.txt
+├── tests/
+│   ├── test_security.py
+│   └── test_resume_storage.py
+├── .github/
+│   └── workflows/
+│       └── launchpad-checks.yml
 ├── static/
 │   ├── css/
 │   └── js/
@@ -101,14 +107,14 @@ LaunchPad/
 
 ## Future improvements
 
-- Persistent object storage for uploaded resumes.
-- Expanded interview performance history and analytics.
-- Automated tests for core routes and user workflows.
+- Broader interview question coverage and richer performance analytics.
+- PostgreSQL integration tests and end-to-end browser tests.
+- Optional external object storage if resume files outgrow the database approach.
 - Additional accessibility and usability refinements.
 
 ## Project status
 
-LaunchPad is deployed and its core workflows have been manually checked. Features and documentation continue to evolve.
+LaunchPad is deployed. Automated checks run on pull requests, with additional production smoke testing performed for deployment-specific workflows. Features and documentation continue to evolve.
 
 ---
 
