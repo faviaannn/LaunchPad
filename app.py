@@ -315,6 +315,24 @@ def create_table():
         )
     """)
 
+    # Store uploaded resume bytes in the database so they survive host redeploys.
+    if is_postgres:
+        conn.execute(
+            "ALTER TABLE uploaded_resumes "
+            "ADD COLUMN IF NOT EXISTS file_data BYTEA"
+        )
+    else:
+        resume_columns = [
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(uploaded_resumes)"
+            ).fetchall()
+        ]
+        if "file_data" not in resume_columns:
+            conn.execute(
+                "ALTER TABLE uploaded_resumes ADD COLUMN file_data BLOB"
+            )
+
     # Database indexes.
     conn.execute("""
         CREATE INDEX IF NOT EXISTS idx_applications_user
@@ -596,22 +614,20 @@ def upload_resume():
         flash("Only PDF and DOCX files are allowed.", "error")
         return redirect(url_for("resume_builder"))
 
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    # Store file bytes in PostgreSQL/SQLite rather than Render's ephemeral disk.
+    file_data = uploaded_file.read()
+
+    if not file_data:
+        flash("The selected resume file is empty.", "error")
+        return redirect(url_for("resume_builder"))
 
     stored_filename = (
         f"user_{session['user_id']}_{uuid.uuid4().hex}.{extension}"
     )
 
-    file_path = os.path.join(
-        app.config["UPLOAD_FOLDER"],
-        stored_filename
-    )
-
     conn = None
 
     try:
-
-        uploaded_file.save(file_path)
 
         conn = get_db()
 
@@ -623,28 +639,29 @@ def upload_resume():
 
         conn.execute("""
             INSERT INTO uploaded_resumes
-            (user_id, original_filename, stored_filename, uploaded_at)
-            VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+            (user_id, original_filename, stored_filename, uploaded_at, file_data)
+            VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?)
 
             ON CONFLICT(user_id) DO UPDATE SET
                 original_filename = excluded.original_filename,
                 stored_filename = excluded.stored_filename,
-                uploaded_at = CURRENT_TIMESTAMP
+                uploaded_at = CURRENT_TIMESTAMP,
+                file_data = excluded.file_data
         """, (
             session["user_id"],
             original_filename,
-            stored_filename
+            stored_filename,
+            file_data
         ))
 
         conn.commit()
 
+        # Remove a previous file from the legacy local-filesystem version.
         if previous:
-
             old_path = os.path.join(
                 app.config["UPLOAD_FOLDER"],
                 previous["stored_filename"]
             )
-
             if os.path.isfile(old_path):
                 os.remove(old_path)
 
@@ -654,9 +671,6 @@ def upload_resume():
 
         if conn:
             conn.rollback()
-
-        if os.path.isfile(file_path):
-            os.remove(file_path)
 
         app.logger.exception("Resume upload failed.")
         flash("Something went wrong while uploading your resume.", "error")
@@ -679,25 +693,39 @@ def download_uploaded_resume():
 
     conn = get_db()
 
-    uploaded_resume = conn.execute("""
-        SELECT original_filename, stored_filename
-        FROM uploaded_resumes
-        WHERE user_id = ?
-    """, (session["user_id"],)).fetchone()
-
-    conn.close()
+    try:
+        uploaded_resume = conn.execute("""
+            SELECT original_filename, stored_filename, file_data
+            FROM uploaded_resumes
+            WHERE user_id = ?
+        """, (session["user_id"],)).fetchone()
+    finally:
+        conn.close()
 
     if uploaded_resume is None:
         flash("You have not uploaded a resume yet.", "error")
         return redirect(url_for("resume_builder"))
 
+    file_data = uploaded_resume["file_data"]
+
+    if file_data is not None:
+        return send_file(
+            BytesIO(bytes(file_data)),
+            as_attachment=True,
+            download_name=uploaded_resume["original_filename"]
+        )
+
+    # Backward compatibility for older uploads still on local disk.
     file_path = os.path.join(
         app.config["UPLOAD_FOLDER"],
         uploaded_resume["stored_filename"]
     )
 
     if not os.path.isfile(file_path):
-        flash("Uploaded resume file could not be found.", "error")
+        flash(
+            "Uploaded resume file could not be found. Please upload it again.",
+            "error"
+        )
         return redirect(url_for("resume_builder"))
 
     return send_file(
