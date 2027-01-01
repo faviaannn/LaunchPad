@@ -161,3 +161,102 @@ def test_logout_is_post_only_and_csrf_protected(client):
 
     with client.session_transaction() as session:
         assert "user_id" not in session
+
+
+def test_profile_and_skill_forms_require_and_accept_csrf(client):
+    register_user(client)
+    token = get_csrf_token(client, "/")
+
+    profile_response = client.post(
+        "/save_profile",
+        data={
+            "csrf_token": token,
+            "full_name": "Updated Student",
+            "college": "Example College",
+            "course": "BSc IT",
+            "graduation_year": "2027",
+            "career_goal": "Software Developer",
+        },
+    )
+    assert profile_response.status_code == 302
+
+    connection = launchpad.get_db()
+    try:
+        profile = connection.execute(
+            "SELECT full_name, college FROM student_profiles WHERE user_id = ?",
+            (1,),
+        ).fetchone()
+        assert profile["full_name"] == "Updated Student"
+        assert profile["college"] == "Example College"
+    finally:
+        connection.close()
+
+    assert client.post(
+        "/add_skill",
+        data={"name": "Python", "level": "Intermediate"},
+    ).status_code == 400
+
+    assert client.post(
+        "/add_skill",
+        data={
+            "csrf_token": token,
+            "name": "Python",
+            "level": "Intermediate",
+        },
+    ).status_code == 302
+
+    connection = launchpad.get_db()
+    try:
+        skill = connection.execute(
+            "SELECT id FROM skills WHERE user_id = ? AND name = ?",
+            (1, "Python"),
+        ).fetchone()
+        assert skill is not None
+        skill_id = skill["id"]
+    finally:
+        connection.close()
+
+    assert client.post(
+        f"/delete_skill/{skill_id}",
+        data={"csrf_token": token},
+    ).status_code == 302
+
+
+def test_resume_upload_download_and_pdf_generation_are_csrf_protected(client):
+    from io import BytesIO
+
+    register_user(client)
+    token = get_csrf_token(client, "/resume")
+
+    rejected_upload = client.post(
+        "/upload_resume",
+        data={"resume_file": (BytesIO(b"%PDF-1.4 test"), "test.pdf")},
+        content_type="multipart/form-data",
+    )
+    assert rejected_upload.status_code == 400
+
+    uploaded = client.post(
+        "/upload_resume",
+        data={
+            "csrf_token": token,
+            "resume_file": (BytesIO(b"%PDF-1.4 test"), "test.pdf"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert uploaded.status_code == 302
+
+    download = client.get("/download_uploaded_resume")
+    assert download.status_code == 200
+    assert download.data == b"%PDF-1.4 test"
+
+    generated = client.post(
+        "/generate_resume",
+        data={
+            "csrf_token": token,
+            "full_name": "Test Student",
+            "email": "student@example.com",
+        },
+    )
+    assert generated.status_code == 200
+    assert generated.mimetype == "application/pdf"
+    assert generated.data.startswith(b"%PDF")
