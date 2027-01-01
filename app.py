@@ -15,6 +15,7 @@ import csv
 import os
 import re
 from io import StringIO, BytesIO
+from urllib.parse import urlsplit
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -49,6 +50,32 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=IS_PRODUCTION
 )
+
+
+@app.before_request
+def redirect_legacy_render_service():
+    """
+    Send visitors from the older Render URL to the database-backed primary URL.
+
+    Set CANONICAL_URL only on the legacy Render service. The primary service
+    leaves it unset and continues serving requests normally.
+    """
+    canonical_url = os.environ.get("CANONICAL_URL", "").strip().rstrip("/")
+    if not canonical_url:
+        return None
+
+    parsed_url = urlsplit(canonical_url)
+    if parsed_url.scheme != "https" or not parsed_url.netloc:
+        app.logger.error("CANONICAL_URL must be a valid HTTPS URL.")
+        return None
+
+    if request.host.lower() == parsed_url.netloc.lower():
+        return None
+
+    return redirect(
+        f"{canonical_url}{request.full_path}",
+        code=308
+    )
 
 
 @app.before_request
