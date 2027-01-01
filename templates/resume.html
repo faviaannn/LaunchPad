@@ -47,6 +47,7 @@
             <form action="{{ url_for('upload_resume') }}"
                   method="POST"
                   enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
                 <label for="resume_file">Choose your resume</label>
 
@@ -103,6 +104,7 @@
         <form id="resume-form"
               action="{{ url_for('generate_resume') }}"
               method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
             <!-- PERSONAL INFORMATION -->
             <section class="resume-card">
