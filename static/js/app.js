@@ -3,6 +3,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
     console.log("LaunchPad is ready!");
 
+    // Format saved interview timestamps for a clear, readable history.
+    document.querySelectorAll(".interview-date[data-date]").forEach(function (cell) {
+        const rawDate = cell.dataset.date;
+        if (!rawDate) return;
+
+        const normalizedDate = rawDate.includes("T")
+            ? rawDate
+            : rawDate.replace(" ", "T") + "Z";
+
+        const parsedDate = new Date(normalizedDate);
+
+        if (!Number.isNaN(parsedDate.getTime())) {
+            cell.textContent = parsedDate.toLocaleString(undefined, {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit"
+            });
+        }
+    });
+
     // =====================================
     // 1. APPLICATION SEARCH AND FILTER
     // =====================================
