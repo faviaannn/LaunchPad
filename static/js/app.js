@@ -281,8 +281,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const interviewProgress =
         document.getElementById("interview-progress");
 
-    let totalAnswers = 0;
-    let totalScore = 0;
+    const scoreCard =
+        document.querySelector(".score-card[data-total-score]");
+
+    let totalAnswers = answersCount
+        ? Number.parseInt(answersCount.textContent, 10) || 0
+        : 0;
+
+    let totalScore = scoreCard
+        ? Number.parseInt(scoreCard.dataset.totalScore, 10) || 0
+        : 0;
 
     function getAnswerFeedback(answer, question) {
 
