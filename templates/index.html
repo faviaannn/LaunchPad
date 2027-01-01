@@ -39,9 +39,10 @@
             Hello, {{ session.get('user_name', 'Student') }}!
         </span>
 
-        <a href="{{ url_for('logout') }}" class="logout-btn">
-            Logout
-        </a>
+        <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
     </div>
 
 </nav>
