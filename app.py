@@ -8,6 +8,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 import uuid
+import secrets
+import hmac
 import sqlite3
 import csv
 import os
@@ -29,10 +31,56 @@ from reportlab.platypus import (
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get(
-    "SECRET_KEY",
-    "launchpad-local-development-key-change-before-deployment"
+# Production must use a private secret supplied through the hosting environment.
+SECRET_KEY = os.environ.get("SECRET_KEY")
+IS_PRODUCTION = bool(os.environ.get("RENDER")) or bool(os.environ.get("DATABASE_URL"))
+
+if IS_PRODUCTION and not SECRET_KEY:
+    raise RuntimeError(
+        "SECRET_KEY is missing. Set a strong, private SECRET_KEY environment "
+        "variable before starting LaunchPad in production."
+    )
+
+app.secret_key = SECRET_KEY or "launchpad-local-development-only-key"
+
+# Harden the browser session cookie.
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=IS_PRODUCTION
 )
+
+
+@app.before_request
+def protect_post_requests():
+    """Reject POST requests without a valid session-bound CSRF token."""
+    if request.method != "POST":
+        return None
+
+    expected_token = session.get("_csrf_token")
+    submitted_token = (
+        request.form.get("csrf_token")
+        or request.headers.get("X-CSRFToken")
+    )
+
+    if (
+        not expected_token
+        or not submitted_token
+        or not hmac.compare_digest(expected_token, submitted_token)
+    ):
+        return "Invalid or missing security token. Refresh the page and try again.", 400
+
+    return None
+
+
+@app.context_processor
+def inject_csrf_token():
+    """Make a CSRF token available to every rendered template."""
+    if "_csrf_token" not in session:
+        session["_csrf_token"] = secrets.token_urlsafe(32)
+
+    return {"csrf_token": session["_csrf_token"]}
+
 
 DB_NAME = os.path.join(app.root_path, "launchpad.db")
 
@@ -484,7 +532,7 @@ def login():
 # LOGOUT
 # =====================================
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 @login_required
 def logout():
 

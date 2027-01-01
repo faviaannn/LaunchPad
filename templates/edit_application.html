@@ -35,6 +35,7 @@
 
         <form method="POST"
               class="form-card edit-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
             <label for="company">Company Name</label>
             <input
