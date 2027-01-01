@@ -262,6 +262,26 @@ def test_resume_upload_download_and_pdf_generation_are_csrf_protected(client):
     assert generated.data.startswith(b"%PDF")
 
 
+def test_interview_performance_summary_persists_after_dashboard_reload(client):
+    register_user(client)
+    token = get_csrf_token(client, "/")
+
+    for score in (80, 60):
+        response = client.post(
+            "/save_score",
+            json={"score": score},
+            headers={"X-CSRFToken": token},
+        )
+        assert response.status_code == 200
+
+    dashboard = client.get("/")
+    assert dashboard.status_code == 200
+    assert b'<strong id="answers-count">2</strong>' in dashboard.data
+    assert b'<strong id="average-score">70%</strong>' in dashboard.data
+    assert b'data-total-score="140"' in dashboard.data
+    assert b'style="width: 70%;"' in dashboard.data
+
+
 def test_legacy_render_host_redirects_to_primary_service(client, monkeypatch):
     monkeypatch.setenv(
         "CANONICAL_URL",

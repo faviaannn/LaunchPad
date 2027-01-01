@@ -813,7 +813,10 @@
     </div>
 
     <!-- INTERVIEW PERFORMANCE -->
-    <div class="score-card">
+    <div
+        class="score-card"
+        data-total-score="{{ interview_total_score }}"
+    >
 
         <h3>Your Practice Performance</h3>
 
@@ -821,12 +824,12 @@
 
             <p>
                 Questions attempted:
-                <strong id="answers-count">0</strong>
+                <strong id="answers-count">{{ interview_total_answers }}</strong>
             </p>
 
             <p>
                 Average score:
-                <strong id="average-score">0%</strong>
+                <strong id="average-score">{{ interview_average_score }}%</strong>
             </p>
 
         </div>
@@ -836,13 +839,23 @@
             <div
                 class="progress-fill"
                 id="interview-progress"
-                style="width: 0%;"
+                style="width: {{ interview_average_score }}%;"
             ></div>
 
         </div>
 
         <p id="performance-label">
-            Start practising to see your progress!
+            {% if interview_total_answers %}
+                {% if interview_average_score >= 80 %}
+                    Excellent progress! Keep it up!
+                {% elif interview_average_score >= 60 %}
+                    Good progress! Keep improving!
+                {% else %}
+                    Keep practising. You are getting started!
+                {% endif %}
+            {% else %}
+                Start practising to see your progress!
+            {% endif %}
         </p>
 
     </div>
