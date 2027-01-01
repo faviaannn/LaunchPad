@@ -3,6 +3,19 @@ from io import BytesIO
 import app as launchpad
 
 
+import pytest
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("RENDER", raising=False)
+    launchpad.DB_NAME = str(tmp_path / "resume-test.db")
+    launchpad.app.config.update(TESTING=True)
+    launchpad.create_table()
+    with launchpad.app.test_client() as test_client:
+        yield test_client
+
+
 def csrf_token(client):
     response = client.get("/login")
     assert response.status_code == 200
