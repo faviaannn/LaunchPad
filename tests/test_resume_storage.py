@@ -36,7 +36,8 @@ def create_user(client):
         },
     )
     assert response.status_code == 302
-    return csrf_token(client)
+    with client.session_transaction() as session:
+        return session["_csrf_token"]
 
 
 def test_resume_bytes_persist_and_replacement_works(client):
