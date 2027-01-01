@@ -109,7 +109,11 @@ document.addEventListener("DOMContentLoaded", function () {
             "What motivates you to achieve your goals?",
             "Why did you choose your current course?",
             "What makes you unique?",
-            "How would your friends describe you?"
+            "How would your friends describe you?",
+            "What achievement are you most proud of?",
+            "How do you respond when you face a new challenge?",
+            "What values are important to you in a workplace?",
+            "What kind of work environment helps you do your best?"
         ],
 
         technical: [
@@ -120,7 +124,11 @@ document.addEventListener("DOMContentLoaded", function () {
             "What is the difference between HTML and CSS?",
             "Explain the concept of an API.",
             "How do you approach debugging a program?",
-            "Which technical skill would you like to improve?"
+            "Which technical skill would you like to improve?",
+            "How would you explain a technical concept to a beginner?",
+            "What is the purpose of testing in software development?",
+            "What is the difference between an array and an object?",
+            "How do you keep your technical knowledge up to date?"
         ],
 
         hr: [
@@ -131,7 +139,11 @@ document.addEventListener("DOMContentLoaded", function () {
             "How do you handle constructive criticism?",
             "Are you comfortable working in a team?",
             "What are your salary expectations?",
-            "Why are you interested in this position?"
+            "Why are you interested in this position?",
+            "How would you describe your ideal manager?",
+            "What would you hope to accomplish in your first three months?",
+            "How do you decide whether a company is a good fit for you?",
+            "What questions would you ask us at the end of an interview?"
         ],
 
         situational: [
@@ -142,7 +154,11 @@ document.addEventListener("DOMContentLoaded", function () {
             "How would you handle an unhappy client?",
             "What would you do if you did not understand an assigned task?",
             "How would you respond to unexpected changes in a project?",
-            "How would you handle pressure during an important assignment?"
+            "How would you handle pressure during an important assignment?",
+            "What would you do if two teammates asked for urgent help at once?",
+            "How would you react if your first solution did not work?",
+            "What would you do if you noticed a process could be improved?",
+            "How would you prioritise quality when working with a tight deadline?"
         ],
 
         project: [
@@ -153,7 +169,11 @@ document.addEventListener("DOMContentLoaded", function () {
             "What challenges did you face while developing your project?",
             "How did you test your project?",
             "What improvements would you make to your project?",
-            "What did you learn from completing your project?"
+            "What did you learn from completing your project?",
+            "How did you decide which features to build first?",
+            "How would you explain your project's architecture?",
+            "What feedback did you receive about your project?",
+            "How would your project handle more users in the future?"
         ],
 
         behavioural: [
@@ -164,7 +184,11 @@ document.addEventListener("DOMContentLoaded", function () {
             "Tell me about a time you received feedback.",
             "Describe a time you had to learn something quickly.",
             "How do you stay organised?",
-            "Tell me about a time you helped someone solve a problem."
+            "Tell me about a time you helped someone solve a problem.",
+            "Describe a time you had to adapt to a change.",
+            "Tell me about a time you took responsibility for a mistake.",
+            "Describe how you handled competing priorities.",
+            "Tell me about a time you contributed an idea to a group."
         ]
     };
 
@@ -221,6 +245,23 @@ document.addEventListener("DOMContentLoaded", function () {
             ] = [
                 shuffledQuestions[j],
                 shuffledQuestions[i]
+            ];
+        }
+
+        // Avoid showing the same question at the boundary between shuffled rounds.
+        if (
+            shuffledQuestions.length > 1 &&
+            shuffledQuestions[0] === currentQuestion
+        ) {
+            const swapIndex =
+                1 + Math.floor(Math.random() * (shuffledQuestions.length - 1));
+
+            [
+                shuffledQuestions[0],
+                shuffledQuestions[swapIndex]
+            ] = [
+                shuffledQuestions[swapIndex],
+                shuffledQuestions[0]
             ];
         }
 
