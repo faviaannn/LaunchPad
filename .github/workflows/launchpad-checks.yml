@@ -27,7 +27,7 @@ jobs:
           python -m pip install "Flask>=3.0.0" "reportlab>=4.0.0" "pytest>=8.0.0"
 
       - name: Run security tests
-        run: pytest -q
+        run: python -m pytest -q
 
       - name: Check Python syntax
         run: python -m compileall -q app.py
